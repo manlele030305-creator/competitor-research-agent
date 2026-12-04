@@ -1,0 +1,4 @@
+streamlit>=1.37.1,<2
+requests>=2.32.5,<3
+urllib3>=2.2,<3
+pywin32>=306; sys_platform == "win32"
