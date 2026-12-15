@@ -1,0 +1,54 @@
+[
+  {
+    "id": "K-TENCENT-FEATURES", "product": "腾讯视频", "category": "功能与权益", "title": "腾讯视频用户服务协议 · 1.1.2",
+    "url": "https://rule.tencent.com/rule/399ab3d0-4989-4f34-9d7b-99c579b4cbdf", "period": "2026-12-06 查阅的协议",
+    "text": "在线观看、缓存、云同步视频内容，以及搜索、订阅、收藏、推荐、评论、分享、发布视频内容等功能",
+    "tags": ["现有功能", "客户端功能", "缓存", "云同步", "收藏", "搜索", "评论", "分享"]
+  },
+  {
+    "id": "K-IQIYI-ACCOUNT", "product": "爱奇艺", "category": "功能与权益", "title": "爱奇艺服务协议 · 3.7.3",
+    "url": "https://www.iqiyi.com/common/loginProtocol.html", "period": "2026-12-06 查阅的协议",
+    "text": "VIP会员服务仅限于申请账号自行使用。", "anchor": "VIP会员服务仅限",
+    "tags": ["会员权益", "账号共享", "账号使用", "会员账号"]
+  },
+  {
+    "id": "K-YOUKU-DEVICE", "product": "优酷视频", "category": "功能与权益", "title": "优酷系列会员服务协议 · 同时使用权益的设备数",
+    "url": "https://svip.youku.com/trade/subscribeagreement", "period": "2026-07-14 生效的协议",
+    "text": "如您是优酷VIP会员，则您同一个账号同一时间只能在2个设备终端上享受优酷VIP会员权益。", "anchor": "如您是优酷VIP会员，",
+    "tags": ["会员权益", "多设备", "同时观看", "同时播放", "设备限制"]
+  },
+  {
+    "id": "K-MANGO-VIP", "product": "芒果TV", "category": "功能与权益", "title": "芒果TV会员服务协议 · 1.3.1",
+    "url": "https://club.mgtv.com/act/vip_static/protocol/zh-CHS/vip.html", "period": "2025-11-13 生效的协议",
+    "text": "热门影视内容提前看、会员专享内容、会员专享清晰度、会员专享缓存等，具体内容以我们芒果TV APP端“我的VIP会员”中“会员特权”页面中的描述为准。",
+    "anchor": "热门影视内容提前看", "tags": ["会员权益", "清晰度", "缓存", "会员功能", "提前看"]
+  },
+  {
+    "id": "K-CAC-ALGORITHM", "product": "行业通用", "category": "监管规定", "title": "互联网信息服务算法推荐管理规定 · 第十七条",
+    "url": "https://www.cac.gov.cn/2022-01/04/c_1642894606364259.htm", "period": "2022-03-01 起施行",
+    "text": "算法推荐服务提供者应当向用户提供不针对其个人特征的选项，或者向用户提供便捷的关闭算法推荐服务的选项。",
+    "tags": ["合规标准", "算法推荐规定", "个性化推荐合规", "关闭算法推荐", "监管要求"]
+  },
+  {
+    "id": "K-IQIYI-26Q3", "product": "爱奇艺", "category": "财报公告", "title": "爱奇艺第三季度业绩 · 会员服务收入",
+    "url": "https://ir.iqiyi.com/news-releases/news-release-details/iqiyi-announces-third-quarter-2026-financial-results", "period": "2026年第三季度",
+    "text": "Membership services revenue was RMB3.97 billion (US$592.2 million), decreasing 6% year over year",
+    "tags": ["公司财报", "财报公告", "会员服务收入", "会员收入"]
+  },
+  {
+    "id": "K-MANGO-26H1", "product": "芒果TV", "category": "财报公告", "title": "芒果超媒半年报 · 芒果TV互联网视频业务（PDF第11页）",
+    "url": "https://disc.static.szse.cn/download/disc/disk03/finalpage/2026-08-22/f3f33daf-3eee-49cb-b24e-e1d97ed191e3.PDF#page=11", "period": "2026年上半年",
+    "text": "实现互联网视频业务收入44.62亿元，其中会员业务19.33亿元，广告业务16.84亿元，运营商业务8.45亿元。", "tags": ["公司财报", "财报公告", "会员收入", "广告收入", "运营商业务"]
+  },
+  {
+    "id": "K-TENCENT-24Q2", "product": "腾讯视频", "category": "财报公告", "title": "腾讯二季度业绩 · 长视频付费会员数（季度日均值，PDF第2页）",
+    "url": "https://static.www.tencent.com/uploads/2024/08/14/424baf5fd758722f4d0c0c6362488b67.pdf#page=2", "period": "2024年第二季度",
+    "text": "带动长视频付费会员数同比增长13%至1.17亿", "tags": ["公司财报", "财报公告", "长视频付费会员数"]
+  },
+  {
+    "id": "K-YOUKU-25FY", "product": "优酷视频", "category": "财报公告", "title": "阿里巴巴年度报告 · 虎鲸文娱集团收入构成（含优酷和大麦）",
+    "url": "https://www.sec.gov/Archives/edgar/data/1577552/000095017025090161/R119.htm", "period": "截至2025年3月31日的财年",
+    "text": "Revenue from Hujing Digital Media and Entertainment Group is primarily generated from Youku and Damai Entertainment",
+    "tags": ["公司财报", "财报公告", "分部披露", "收入构成"]
+  }
+]

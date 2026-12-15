@@ -1,0 +1,476 @@
+{
+  "version": "1.0",
+  "frozen": "2026-12-15",
+  "design": "48 道根据公开摘录独立编写的模拟提问，按产品分别检索。标注时未运行被测策略。没有采用真实用户日志，不是生产命中率。新问题复用项目原有资料，不能代表全新语料的表现。",
+  "grading": "evidence 是回答该题需要的全部证据，空数组表示整份快照内缺少充分证据。reference 供逐条复核回答使用。评分时仅将 query 和 product 交给检索器，缺证题不计入检索指标。",
+  "files": {
+    "sources.json": "75a44be376a32675ca87f7b79912231ce92f68bc9a688f73ad5c2b48572b8bbe",
+    "mcp_catalog.json": "6f8cc411843bcd42676978c93dda1d42e1d9e3beb35f530f76a57d011f17212a",
+    "video_knowledge.json": "98a696dcde470cfb9f282db1923fb5baa4d038979d5c0d2e3d99b5bc66975a14",
+    "video_releases.json": "2440fefe27ac85efc5012f14f2136c1bd36e0d16e6909836a867327a0f5ea98f"
+  },
+  "cases": [
+    {
+      "id": "I01",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "电脑上开会，普通参会人怎么让会议开始录制？",
+      "evidence": [
+        "F10"
+      ],
+      "reference": "普通参会人可以请主持人或联席主持人发起录制。"
+    },
+    {
+      "id": "I02",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "同事接手我的妙记后，我还能改里面的内容吗？指管理员移交的场景。",
+      "evidence": [
+        "F09"
+      ],
+      "reference": "管理员移交后，原文件所有者仍有编辑权限。"
+    },
+    {
+      "id": "I03",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "旧文件里有两个人的发言被算到一起。妙记创建 45 天了，还能重新拆分吗？",
+      "evidence": [
+        "F05"
+      ],
+      "reference": "重识别和拆分限创建 30 天以内的妙记，45 天已超出范围。"
+    },
+    {
+      "id": "I04",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "想往剪辑软件里加字幕，可以直接导一份 SRT 吗？",
+      "evidence": [
+        "F02"
+      ],
+      "reference": "文字记录的导出格式包括 SRT。"
+    },
+    {
+      "id": "I05",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "手机上用播客模式听访谈，看到关键词以后点字幕能从那里开始听吗？",
+      "evidence": [
+        "F03"
+      ],
+      "reference": "点击字幕可定位到对应音频位置。"
+    },
+    {
+      "id": "I06",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "我在会议历史里看到妙记但读不了，该找谁申请？拿到阅读权是否就肯定能导出？",
+      "evidence": [
+        "F11",
+        "F04"
+      ],
+      "reference": "可向妙记所有者申请阅读权。导出权限可以单独设置，无法凭阅读权保证能导出。"
+    },
+    {
+      "id": "I07",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "能把录音笔里的文件传上来，再把中间一段单独发给同事吗？",
+      "evidence": [
+        "F07",
+        "F06"
+      ],
+      "reference": "支持上传本地音视频文件，也能选取特定段落创建并分享片段。"
+    },
+    {
+      "id": "I08",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "云录制是联席主持人开的，结束后会生成几份，归谁保管？",
+      "evidence": [
+        "T07"
+      ],
+      "reference": "会议结束后仅在会议创建者账号下生成一份云录制文件。"
+    },
+    {
+      "id": "I09",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "电脑上用本地录制，别人共享的画面也会跟着保存在电脑里吗？",
+      "evidence": [
+        "T10"
+      ],
+      "reference": "桌面端会将会议视频及共享内容保存在本地文件夹。"
+    },
+    {
+      "id": "I10",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "创建者改逐字稿时要一直手动存吗？改错了能反悔吗？",
+      "evidence": [
+        "T11"
+      ],
+      "reference": "修改时实时保存，支持撤回。"
+    },
+    {
+      "id": "I11",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "Windows 参会人自己打开字幕后，其他人屏幕上也会冒出字幕吗？",
+      "evidence": [
+        "T09"
+      ],
+      "reference": "主持人允许成员使用字幕后，参会成员开启的字幕仅自己可见。"
+    },
+    {
+      "id": "I12",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "免费账号发云录制链接，能要求先输密码吗？如果没勾允许下载，对方拿得到文件吗？",
+      "evidence": [
+        "T06",
+        "T04"
+      ],
+      "reference": "免费版支持设置输入密码查看。未勾选允许下载时，被分享者没有下载权限。"
+    },
+    {
+      "id": "I13",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "会议里我能做本地录制，是否就可以开云录制？具体谁能开云录制？",
+      "evidence": [
+        "T05"
+      ],
+      "reference": "云录制仅主持人和联席主持人可发起，与本地录制权限无关。"
+    },
+    {
+      "id": "I14",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "从 3.47.0 云录制详情页导出的 Markdown 里，除了逐字稿还带时间轴和纪要吗？",
+      "evidence": [
+        "T02"
+      ],
+      "reference": "包含逐字稿、时间轴与纪要。"
+    },
+    {
+      "id": "I15",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "一份妙记最多能重新识别说话人几次？",
+      "evidence": [],
+      "reference": "资料只给出可重识别的时间范围，没有次数上限。"
+    },
+    {
+      "id": "I16",
+      "industry": "协同办公",
+      "product": "飞书妙记",
+      "query": "个人账号没用完的语音转文字分钟数，能自动留到下个月吗？",
+      "evidence": [],
+      "reference": "月额度不能证明未用分钟数的结转规则。"
+    },
+    {
+      "id": "I17",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "发出去的云录制密码链接默认几天过期？",
+      "evidence": [],
+      "reference": "可设置密码访问，未给出链接有效期。"
+    },
+    {
+      "id": "I18",
+      "industry": "协同办公",
+      "product": "腾讯会议",
+      "query": "撤回逐字稿修改一次后，还能继续撤回多少步？",
+      "evidence": [],
+      "reference": "只说明支持撤回，没有最大步数。"
+    },
+    {
+      "id": "I19",
+      "industry": "长视频",
+      "product": "爱奇艺",
+      "query": "白金号和星钻号分别最多能登录几台机器？",
+      "evidence": [
+        "MCP-IQIYI-LOGIN"
+      ],
+      "reference": "白金最多 8 台，星钻最多 10 台。登录数不能替代同时播放数。"
+    },
+    {
+      "id": "I20",
+      "industry": "长视频",
+      "product": "爱奇艺",
+      "query": "我买的黄金会员可以在电视上登录就能看会员片吗？",
+      "evidence": [
+        "MCP-IQIYI-LOGIN"
+      ],
+      "reference": "黄金会员电视端可登录，但在该端无会员权益。"
+    },
+    {
+      "id": "I21",
+      "industry": "长视频",
+      "product": "爱奇艺",
+      "query": "协议怎么规定 VIP 账号使用人，白金档登录上限是多少？",
+      "evidence": [
+        "K-IQIYI-ACCOUNT",
+        "MCP-IQIYI-LOGIN"
+      ],
+      "reference": "VIP 会员服务仅限申请账号自行使用。白金会员登录上限为 8 台。"
+    },
+    {
+      "id": "I22",
+      "industry": "长视频",
+      "product": "爱奇艺",
+      "query": "2026 年三季度会员服务收入有多少人民币，比一年前高还是低？",
+      "evidence": [
+        "K-IQIYI-26Q3"
+      ],
+      "reference": "人民币 39.7 亿元，同比下降 6%。"
+    },
+    {
+      "id": "I23",
+      "industry": "长视频",
+      "product": "爱奇艺",
+      "query": "iOS 17.11.5 更新之后，消息中心被挪到哪儿了？",
+      "evidence": [
+        "K-IOS-393765873"
+      ],
+      "reference": "移到我的页顶部。"
+    },
+    {
+      "id": "I24",
+      "industry": "长视频",
+      "product": "芒果TV",
+      "query": "全屏会员账号一共能登录几台，电视同时能登几台？",
+      "evidence": [
+        "MCP-MGTV-LOGIN"
+      ],
+      "reference": "最多登录 4 台，电视端同时登录上限为 2 台。"
+    },
+    {
+      "id": "I25",
+      "industry": "长视频",
+      "product": "芒果TV",
+      "query": "会员能不能提前看热门影视？具体给哪些权益在哪个页面核对？",
+      "evidence": [
+        "K-MANGO-VIP"
+      ],
+      "reference": "权益示例含热门影视内容提前看，具体以客户端我的 VIP 会员中的会员特权页为准。"
+    },
+    {
+      "id": "I26",
+      "industry": "长视频",
+      "product": "芒果TV",
+      "query": "2026 上半年广告业务和运营商业务各做了多少收入，单位按人民币亿元来？",
+      "evidence": [
+        "K-MANGO-26H1"
+      ],
+      "reference": "半年报列示广告业务 16.84 亿元，运营商业务 8.45 亿元。"
+    },
+    {
+      "id": "I27",
+      "industry": "长视频",
+      "product": "芒果TV",
+      "query": "9.4.9 的更新说明里，碰到使用问题怎么向客服反馈？",
+      "evidence": [
+        "K-IOS-629774477"
+      ],
+      "reference": "从我的、设置进入常见问题与客服反馈。说明未承诺实时人工回复。"
+    },
+    {
+      "id": "I28",
+      "industry": "长视频",
+      "product": "优酷视频",
+      "query": "一个优酷 VIP 账号能让三台设备同一时间享受会员权益吗？",
+      "evidence": [
+        "K-YOUKU-DEVICE"
+      ],
+      "reference": "同一账号同一时间只能在两个设备终端享受优酷 VIP 权益。"
+    },
+    {
+      "id": "I29",
+      "industry": "长视频",
+      "product": "优酷视频",
+      "query": "截至 2025 年 3 月的财报里，虎鲸文娱集团收入主要来自哪两项业务？",
+      "evidence": [
+        "K-YOUKU-25FY"
+      ],
+      "reference": "收入主要来自优酷和大麦。"
+    },
+    {
+      "id": "I30",
+      "industry": "长视频",
+      "product": "腾讯视频",
+      "query": "2024 年二季度长视频付费会员有多少，同比增长了多少？",
+      "evidence": [
+        "K-TENCENT-24Q2"
+      ],
+      "reference": "该季度长视频付费会员数为 1.17 亿，同比增长 13%。"
+    },
+    {
+      "id": "I31",
+      "industry": "长视频",
+      "product": "腾讯视频",
+      "query": "用户协议列出的功能里，有没有云同步和发布视频？",
+      "evidence": [
+        "K-TENCENT-FEATURES"
+      ],
+      "reference": "协议列出云同步视频内容和发布视频内容。"
+    },
+    {
+      "id": "I32",
+      "industry": "长视频",
+      "product": "腾讯视频",
+      "query": "iOS 9.04.96 里宣传的《火旺》是根据哪部作品改编的？",
+      "evidence": [
+        "K-IOS-458318329"
+      ],
+      "reference": "更新说明写的是《道诡异仙》。"
+    },
+    {
+      "id": "I33",
+      "industry": "长视频",
+      "product": "爱奇艺",
+      "query": "白金会员能同时在八台设备上播放吗？",
+      "evidence": [],
+      "reference": "登录上限和同时播放上限口径不同，材料只支持前者。"
+    },
+    {
+      "id": "I34",
+      "industry": "长视频",
+      "product": "芒果TV",
+      "query": "2026 年上半年付费会员净增多少万人？",
+      "evidence": [],
+      "reference": "会员业务收入不能推出付费会员净增人数。"
+    },
+    {
+      "id": "I35",
+      "industry": "长视频",
+      "product": "优酷视频",
+      "query": "11.2.25 的版本日志里，新增的播放器倍速选项最高多少倍？",
+      "evidence": [],
+      "reference": "该日志只提及内容上新，未证实新增倍速选项。"
+    },
+    {
+      "id": "I36",
+      "industry": "长视频",
+      "product": "腾讯视频",
+      "query": "2024 年二季度每月平均有多少人打开过 App？",
+      "evidence": [],
+      "reference": "季度日均付费会员与月活跃用户统计范围和时间单位都不同。"
+    },
+    {
+      "id": "I37",
+      "industry": "电商售后",
+      "product": "京东",
+      "query": "自营无理由退货的 7 天，收货当天算第一天吗？",
+      "evidence": [
+        "MCP-JD-RETURNS"
+      ],
+      "reference": "对应商品自签收次日起算 7 个自然日。"
+    },
+    {
+      "id": "I38",
+      "industry": "电商售后",
+      "product": "京东",
+      "query": "有七天无理由标识，退回时对商品状态还有要求吗？",
+      "evidence": [
+        "MCP-JD-RETURNS"
+      ],
+      "reference": "还需要符合商品完好标准。"
+    },
+    {
+      "id": "I39",
+      "industry": "电商售后",
+      "product": "京东",
+      "query": "买的商品有免费上门退换权益，退回京东的运费还一律自己出吗？",
+      "evidence": [
+        "MCP-JD-FREIGHT"
+      ],
+      "reference": "有免费上门退换权益时以实际权益为准。"
+    },
+    {
+      "id": "I40",
+      "industry": "电商售后",
+      "product": "京东",
+      "query": "自营七天无理由从哪天起算？没有特殊约定或权益，寄回去的钱通常谁付？",
+      "evidence": [
+        "MCP-JD-RETURNS",
+        "MCP-JD-FREIGHT"
+      ],
+      "reference": "签收次日起算 7 个自然日，默认由消费者承担退回京东的运费。"
+    },
+    {
+      "id": "I41",
+      "industry": "电商售后",
+      "product": "天猫",
+      "query": "保障范围内的订单，物流显示签收以后是从几点开始计算退货时限的？",
+      "evidence": [
+        "MCP-TMALL-RETURNS"
+      ],
+      "reference": "物流签收的第二天零时起算，满 168 小时为 7 天。"
+    },
+    {
+      "id": "I42",
+      "industry": "电商售后",
+      "product": "天猫",
+      "query": "支持无理由退货的包裹我不想要了，直接拒签的来回快递费谁付？",
+      "evidence": [
+        "MCP-TMALL-FREIGHT"
+      ],
+      "reference": "以无理由形式拒签时，来回运费均由买家承担。"
+    },
+    {
+      "id": "I43",
+      "industry": "电商售后",
+      "product": "天猫",
+      "query": "卖家自行承诺无理由退货的商品，我无理由退回是不是只要付寄回去那一程？",
+      "evidence": [
+        "MCP-TMALL-FREIGHT"
+      ],
+      "reference": "该条款规定来回运费均由买家承担。"
+    },
+    {
+      "id": "I44",
+      "industry": "电商售后",
+      "product": "天猫",
+      "query": "七天无理由实际按多少小时算？符合范围的商品无理由退货由谁承担往返运费？",
+      "evidence": [
+        "MCP-TMALL-RETURNS",
+        "MCP-TMALL-FREIGHT"
+      ],
+      "reference": "签收次日零时起算 168 小时。支持无理由退货的商品无理由退货时，买家承担来回运费。"
+    },
+    {
+      "id": "I45",
+      "industry": "电商售后",
+      "product": "京东",
+      "query": "自营商品申请无理由退货后，多久能收到退款？",
+      "evidence": [],
+      "reference": "退货申请期限不能说明退款到账时间。"
+    },
+    {
+      "id": "I46",
+      "industry": "电商售后",
+      "product": "京东",
+      "query": "包装已经撕开了，具体哪些情形仍算商品完好？",
+      "evidence": [],
+      "reference": "摘录提及完好标准，但未给出拆封判定细则。"
+    },
+    {
+      "id": "I47",
+      "industry": "电商售后",
+      "product": "天猫",
+      "query": "无理由退货申请成功后，必须在几天内填上快递单号？",
+      "evidence": [],
+      "reference": "可提出申请的期限无法说明回填物流单号的期限。"
+    },
+    {
+      "id": "I48",
+      "industry": "电商售后",
+      "product": "天猫",
+      "query": "质量有问题的商品被我拒签，两段运费也都要我付吗？",
+      "evidence": [],
+      "reference": "无理由拒签的规则不足以判断质量问题的运费责任。"
+    }
+  ]
+}

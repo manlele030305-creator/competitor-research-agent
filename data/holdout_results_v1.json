@@ -1,0 +1,2731 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-15T18:17:20+08:00",
+  "dataset_sha256": "f6d7c99c298c6c3935682e88833b629db264664224887a42e9e395c2d33c2736",
+  "source_sha256": "d3e56430f86464e3f9e875d50625de8b7ccb42c3a9bdd162d4ef895dbf18fb52",
+  "source_count": 40,
+  "pool_sizes": {
+    "京东": 2,
+    "优酷视频": 3,
+    "天猫": 2,
+    "爱奇艺": 4,
+    "腾讯会议": 11,
+    "腾讯视频": 3,
+    "芒果TV": 4,
+    "飞书妙记": 11
+  },
+  "total": 48,
+  "answerable": 36,
+  "insufficient": 12,
+  "scope": "按产品检索的独立模拟问题，复用已有公开资料。未评测最终回答、生成质量或拒答准确率。",
+  "protocol": [
+    "每个问题按三种策略分别检索一次，轮换各策略的执行顺序。模型加载时间不计入检索耗时，同一进程可能复用缓存。",
+    "Recall@3 按可答题全部参考证据计数。Hit@1 和 MRR@3 按可答题计数，首个命中排在第 k 位记 1/k，未命中记 0。",
+    "complete_at_3 是前三条覆盖全部所需证据的可答题数。小候选池易造成高召回，pool_gt3 仅计算同产品资料超过三条的题目。",
+    "缺证题仅记录有无返回候选。候选相关并不表示证据足以作答。可查阅 data/holdout_v1.json 的参考结论逐项复核。",
+    "平均耗时和 P95 包含可答和缺证题，单位毫秒。P95 取升序第 ceil(0.95 × 题数) 项。"
+  ],
+  "strategies": {
+    "lexical": {
+      "overall": {
+        "total": 48,
+        "answerable": 36,
+        "insufficient": 12,
+        "hit1": 32,
+        "hit_at_1": 0.888889,
+        "mrr_at_3": 0.944444,
+        "recalled": 42,
+        "targets": 42,
+        "recall_at_3": 1.0,
+        "complete_at_3": 36,
+        "missing_with_candidates": 12,
+        "mean_ms": 0.4834,
+        "p95_ms": 1.0305
+      },
+      "by_industry": {
+        "协同办公": {
+          "total": 18,
+          "answerable": 14,
+          "insufficient": 4,
+          "hit1": 11,
+          "hit_at_1": 0.785714,
+          "mrr_at_3": 0.892857,
+          "recalled": 17,
+          "targets": 17,
+          "recall_at_3": 1.0,
+          "complete_at_3": 14,
+          "missing_with_candidates": 4,
+          "mean_ms": 0.7828,
+          "p95_ms": 1.8754
+        },
+        "电商售后": {
+          "total": 12,
+          "answerable": 8,
+          "insufficient": 4,
+          "hit1": 7,
+          "hit_at_1": 0.875,
+          "mrr_at_3": 0.9375,
+          "recalled": 10,
+          "targets": 10,
+          "recall_at_3": 1.0,
+          "complete_at_3": 8,
+          "missing_with_candidates": 4,
+          "mean_ms": 0.2296,
+          "p95_ms": 0.2718
+        },
+        "长视频": {
+          "total": 18,
+          "answerable": 14,
+          "insufficient": 4,
+          "hit1": 14,
+          "hit_at_1": 1.0,
+          "mrr_at_3": 1.0,
+          "recalled": 15,
+          "targets": 15,
+          "recall_at_3": 1.0,
+          "complete_at_3": 14,
+          "missing_with_candidates": 4,
+          "mean_ms": 0.3533,
+          "p95_ms": 0.5574
+        }
+      },
+      "pool_gt3": {
+        "total": 29,
+        "answerable": 23,
+        "insufficient": 6,
+        "hit1": 20,
+        "hit_at_1": 0.869565,
+        "mrr_at_3": 0.934783,
+        "recalled": 27,
+        "targets": 27,
+        "recall_at_3": 1.0,
+        "complete_at_3": 23,
+        "missing_with_candidates": 6,
+        "mean_ms": 0.637,
+        "p95_ms": 1.2147
+      },
+      "cases": [
+        {
+          "id": "I01",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "电脑上开会，普通参会人怎么让会议开始录制？",
+          "evidence": [
+            "F10"
+          ],
+          "retrieved": [
+            "F10",
+            "F09",
+            "F11"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 1.8754
+        },
+        {
+          "id": "I02",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "同事接手我的妙记后，我还能改里面的内容吗？指管理员移交的场景。",
+          "evidence": [
+            "F09"
+          ],
+          "retrieved": [
+            "F09",
+            "F04",
+            "F05"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 1.016
+        },
+        {
+          "id": "I03",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "旧文件里有两个人的发言被算到一起。妙记创建 45 天了，还能重新拆分吗？",
+          "evidence": [
+            "F05"
+          ],
+          "retrieved": [
+            "F05",
+            "F08",
+            "F09"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.6953
+        },
+        {
+          "id": "I04",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "想往剪辑软件里加字幕，可以直接导一份 SRT 吗？",
+          "evidence": [
+            "F02"
+          ],
+          "retrieved": [
+            "F03",
+            "F02"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 1.0305
+        },
+        {
+          "id": "I05",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "手机上用播客模式听访谈，看到关键词以后点字幕能从那里开始听吗？",
+          "evidence": [
+            "F03"
+          ],
+          "retrieved": [
+            "F03",
+            "F01",
+            "F07"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.5198
+        },
+        {
+          "id": "I06",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "我在会议历史里看到妙记但读不了，该找谁申请？拿到阅读权是否就肯定能导出？",
+          "evidence": [
+            "F11",
+            "F04"
+          ],
+          "retrieved": [
+            "F11",
+            "F02",
+            "F04"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.6474
+        },
+        {
+          "id": "I07",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "能把录音笔里的文件传上来，再把中间一段单独发给同事吗？",
+          "evidence": [
+            "F07",
+            "F06"
+          ],
+          "retrieved": [
+            "F07",
+            "F06",
+            "F09"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.5501
+        },
+        {
+          "id": "I08",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "云录制是联席主持人开的，结束后会生成几份，归谁保管？",
+          "evidence": [
+            "T07"
+          ],
+          "retrieved": [
+            "T05",
+            "T07",
+            "T04"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 1.2147
+        },
+        {
+          "id": "I09",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "电脑上用本地录制，别人共享的画面也会跟着保存在电脑里吗？",
+          "evidence": [
+            "T10"
+          ],
+          "retrieved": [
+            "T10",
+            "T11",
+            "T05"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.6633
+        },
+        {
+          "id": "I10",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "创建者改逐字稿时要一直手动存吗？改错了能反悔吗？",
+          "evidence": [
+            "T11"
+          ],
+          "retrieved": [
+            "T02",
+            "T11",
+            "T03"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 0.6198
+        },
+        {
+          "id": "I11",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "Windows 参会人自己打开字幕后，其他人屏幕上也会冒出字幕吗？",
+          "evidence": [
+            "T09"
+          ],
+          "retrieved": [
+            "T09",
+            "T10"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.5809
+        },
+        {
+          "id": "I12",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "免费账号发云录制链接，能要求先输密码吗？如果没勾允许下载，对方拿得到文件吗？",
+          "evidence": [
+            "T06",
+            "T04"
+          ],
+          "retrieved": [
+            "T06",
+            "T04",
+            "T08"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.639
+        },
+        {
+          "id": "I13",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "会议里我能做本地录制，是否就可以开云录制？具体谁能开云录制？",
+          "evidence": [
+            "T05"
+          ],
+          "retrieved": [
+            "T05",
+            "T10",
+            "T04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.4619
+        },
+        {
+          "id": "I14",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "从 3.47.0 云录制详情页导出的 Markdown 里，除了逐字稿还带时间轴和纪要吗？",
+          "evidence": [
+            "T02"
+          ],
+          "retrieved": [
+            "T02",
+            "T03",
+            "T05"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 0.8145
+        },
+        {
+          "id": "I15",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "一份妙记最多能重新识别说话人几次？",
+          "evidence": [],
+          "retrieved": [
+            "F05",
+            "F11",
+            "F09"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 0.5876
+        },
+        {
+          "id": "I16",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "个人账号没用完的语音转文字分钟数，能自动留到下个月吗？",
+          "evidence": [],
+          "retrieved": [
+            "F08",
+            "F02",
+            "F01"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 0.534
+        },
+        {
+          "id": "I17",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "发出去的云录制密码链接默认几天过期？",
+          "evidence": [],
+          "retrieved": [
+            "T06",
+            "T05",
+            "T04"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 0.9008
+        },
+        {
+          "id": "I18",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "撤回逐字稿修改一次后，还能继续撤回多少步？",
+          "evidence": [],
+          "retrieved": [
+            "T11",
+            "T02",
+            "T03"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 0.7401
+        },
+        {
+          "id": "I19",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "白金号和星钻号分别最多能登录几台机器？",
+          "evidence": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.361
+        },
+        {
+          "id": "I20",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "我买的黄金会员可以在电视上登录就能看会员片吗？",
+          "evidence": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT",
+            "K-IQIYI-26Q3"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.3474
+        },
+        {
+          "id": "I21",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "协议怎么规定 VIP 账号使用人，白金档登录上限是多少？",
+          "evidence": [
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.3801
+        },
+        {
+          "id": "I22",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "2026 年三季度会员服务收入有多少人民币，比一年前高还是低？",
+          "evidence": [
+            "K-IQIYI-26Q3"
+          ],
+          "retrieved": [
+            "K-IQIYI-26Q3",
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.3654
+        },
+        {
+          "id": "I23",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "iOS 17.11.5 更新之后，消息中心被挪到哪儿了？",
+          "evidence": [
+            "K-IOS-393765873"
+          ],
+          "retrieved": [
+            "K-IOS-393765873",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.3801
+        },
+        {
+          "id": "I24",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "全屏会员账号一共能登录几台，电视同时能登几台？",
+          "evidence": [
+            "MCP-MGTV-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-MGTV-LOGIN",
+            "K-MANGO-VIP",
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.5574
+        },
+        {
+          "id": "I25",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "会员能不能提前看热门影视？具体给哪些权益在哪个页面核对？",
+          "evidence": [
+            "K-MANGO-VIP"
+          ],
+          "retrieved": [
+            "K-MANGO-VIP",
+            "MCP-MGTV-LOGIN",
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.4548
+        },
+        {
+          "id": "I26",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "2026 上半年广告业务和运营商业务各做了多少收入，单位按人民币亿元来？",
+          "evidence": [
+            "K-MANGO-26H1"
+          ],
+          "retrieved": [
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.4244
+        },
+        {
+          "id": "I27",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "9.4.9 的更新说明里，碰到使用问题怎么向客服反馈？",
+          "evidence": [
+            "K-IOS-629774477"
+          ],
+          "retrieved": [
+            "K-IOS-629774477",
+            "MCP-MGTV-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 0.3649
+        },
+        {
+          "id": "I28",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "一个优酷 VIP 账号能让三台设备同一时间享受会员权益吗？",
+          "evidence": [
+            "K-YOUKU-DEVICE"
+          ],
+          "retrieved": [
+            "K-YOUKU-DEVICE",
+            "K-YOUKU-25FY",
+            "K-IOS-336141475"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 0.29
+        },
+        {
+          "id": "I29",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "截至 2025 年 3 月的财报里，虎鲸文娱集团收入主要来自哪两项业务？",
+          "evidence": [
+            "K-YOUKU-25FY"
+          ],
+          "retrieved": [
+            "K-YOUKU-25FY"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 0.3569
+        },
+        {
+          "id": "I30",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "2024 年二季度长视频付费会员有多少，同比增长了多少？",
+          "evidence": [
+            "K-TENCENT-24Q2"
+          ],
+          "retrieved": [
+            "K-TENCENT-24Q2",
+            "K-TENCENT-FEATURES",
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 0.2719
+        },
+        {
+          "id": "I31",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "用户协议列出的功能里，有没有云同步和发布视频？",
+          "evidence": [
+            "K-TENCENT-FEATURES"
+          ],
+          "retrieved": [
+            "K-TENCENT-FEATURES",
+            "K-TENCENT-24Q2",
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 0.2094
+        },
+        {
+          "id": "I32",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "iOS 9.04.96 里宣传的《火旺》是根据哪部作品改编的？",
+          "evidence": [
+            "K-IOS-458318329"
+          ],
+          "retrieved": [
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 0.2632
+        },
+        {
+          "id": "I33",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "白金会员能同时在八台设备上播放吗？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT",
+            "K-IQIYI-26Q3"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 4,
+          "elapsed_ms": 0.365
+        },
+        {
+          "id": "I34",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "2026 年上半年付费会员净增多少万人？",
+          "evidence": [],
+          "retrieved": [
+            "K-MANGO-26H1",
+            "K-MANGO-VIP",
+            "MCP-MGTV-LOGIN"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 4,
+          "elapsed_ms": 0.3805
+        },
+        {
+          "id": "I35",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "11.2.25 的版本日志里，新增的播放器倍速选项最高多少倍？",
+          "evidence": [],
+          "retrieved": [
+            "K-IOS-336141475",
+            "K-YOUKU-DEVICE"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 3,
+          "elapsed_ms": 0.3649
+        },
+        {
+          "id": "I36",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "2024 年二季度每月平均有多少人打开过 App？",
+          "evidence": [],
+          "retrieved": [
+            "K-TENCENT-24Q2"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 3,
+          "elapsed_ms": 0.2216
+        },
+        {
+          "id": "I37",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营无理由退货的 7 天，收货当天算第一天吗？",
+          "evidence": [
+            "MCP-JD-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 2,
+          "elapsed_ms": 0.1945
+        },
+        {
+          "id": "I38",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "有七天无理由标识，退回时对商品状态还有要求吗？",
+          "evidence": [
+            "MCP-JD-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.2677
+        },
+        {
+          "id": "I39",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "买的商品有免费上门退换权益，退回京东的运费还一律自己出吗？",
+          "evidence": [
+            "MCP-JD-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.2483
+        },
+        {
+          "id": "I40",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营七天无理由从哪天起算？没有特殊约定或权益，寄回去的钱通常谁付？",
+          "evidence": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.2718
+        },
+        {
+          "id": "I41",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "保障范围内的订单，物流显示签收以后是从几点开始计算退货时限的？",
+          "evidence": [
+            "MCP-TMALL-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.2377
+        },
+        {
+          "id": "I42",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "支持无理由退货的包裹我不想要了，直接拒签的来回快递费谁付？",
+          "evidence": [
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.209
+        },
+        {
+          "id": "I43",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "卖家自行承诺无理由退货的商品，我无理由退回是不是只要付寄回去那一程？",
+          "evidence": [
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.1532
+        },
+        {
+          "id": "I44",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "七天无理由实际按多少小时算？符合范围的商品无理由退货由谁承担往返运费？",
+          "evidence": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 0.2449
+        },
+        {
+          "id": "I45",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营商品申请无理由退货后，多久能收到退款？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 0.1862
+        },
+        {
+          "id": "I46",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "包装已经撕开了，具体哪些情形仍算商品完好？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 0.2601
+        },
+        {
+          "id": "I47",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "无理由退货申请成功后，必须在几天内填上快递单号？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 0.2717
+        },
+        {
+          "id": "I48",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "质量有问题的商品被我拒签，两段运费也都要我付吗？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 0.2097
+        }
+      ]
+    },
+    "hybrid": {
+      "overall": {
+        "total": 48,
+        "answerable": 36,
+        "insufficient": 12,
+        "hit1": 31,
+        "hit_at_1": 0.861111,
+        "mrr_at_3": 0.930556,
+        "recalled": 42,
+        "targets": 42,
+        "recall_at_3": 1.0,
+        "complete_at_3": 36,
+        "missing_with_candidates": 12,
+        "mean_ms": 6.589,
+        "p95_ms": 19.0688
+      },
+      "by_industry": {
+        "协同办公": {
+          "total": 18,
+          "answerable": 14,
+          "insufficient": 4,
+          "hit1": 10,
+          "hit_at_1": 0.714286,
+          "mrr_at_3": 0.857143,
+          "recalled": 17,
+          "targets": 17,
+          "recall_at_3": 1.0,
+          "complete_at_3": 14,
+          "missing_with_candidates": 4,
+          "mean_ms": 7.4776,
+          "p95_ms": 56.8809
+        },
+        "电商售后": {
+          "total": 12,
+          "answerable": 8,
+          "insufficient": 4,
+          "hit1": 7,
+          "hit_at_1": 0.875,
+          "mrr_at_3": 0.9375,
+          "recalled": 10,
+          "targets": 10,
+          "recall_at_3": 1.0,
+          "complete_at_3": 8,
+          "missing_with_candidates": 4,
+          "mean_ms": 4.1835,
+          "p95_ms": 14.777
+        },
+        "长视频": {
+          "total": 18,
+          "answerable": 14,
+          "insufficient": 4,
+          "hit1": 14,
+          "hit_at_1": 1.0,
+          "mrr_at_3": 1.0,
+          "recalled": 15,
+          "targets": 15,
+          "recall_at_3": 1.0,
+          "complete_at_3": 14,
+          "missing_with_candidates": 4,
+          "mean_ms": 7.3042,
+          "p95_ms": 51.0336
+        }
+      },
+      "pool_gt3": {
+        "total": 29,
+        "answerable": 23,
+        "insufficient": 6,
+        "hit1": 19,
+        "hit_at_1": 0.826087,
+        "mrr_at_3": 0.913043,
+        "recalled": 27,
+        "targets": 27,
+        "recall_at_3": 1.0,
+        "complete_at_3": 23,
+        "missing_with_candidates": 6,
+        "mean_ms": 7.7899,
+        "p95_ms": 51.0336
+      },
+      "cases": [
+        {
+          "id": "I01",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "电脑上开会，普通参会人怎么让会议开始录制？",
+          "evidence": [
+            "F10"
+          ],
+          "retrieved": [
+            "F10",
+            "F09",
+            "F11"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 56.8809
+        },
+        {
+          "id": "I02",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "同事接手我的妙记后，我还能改里面的内容吗？指管理员移交的场景。",
+          "evidence": [
+            "F09"
+          ],
+          "retrieved": [
+            "F09",
+            "F05",
+            "F04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 5.701
+        },
+        {
+          "id": "I03",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "旧文件里有两个人的发言被算到一起。妙记创建 45 天了，还能重新拆分吗？",
+          "evidence": [
+            "F05"
+          ],
+          "retrieved": [
+            "F05",
+            "F09",
+            "F08"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 4.8283
+        },
+        {
+          "id": "I04",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "想往剪辑软件里加字幕，可以直接导一份 SRT 吗？",
+          "evidence": [
+            "F02"
+          ],
+          "retrieved": [
+            "F03",
+            "F02",
+            "F01"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 5.2016
+        },
+        {
+          "id": "I05",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "手机上用播客模式听访谈，看到关键词以后点字幕能从那里开始听吗？",
+          "evidence": [
+            "F03"
+          ],
+          "retrieved": [
+            "F03",
+            "F01",
+            "F07"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 4.9605
+        },
+        {
+          "id": "I06",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "我在会议历史里看到妙记但读不了，该找谁申请？拿到阅读权是否就肯定能导出？",
+          "evidence": [
+            "F11",
+            "F04"
+          ],
+          "retrieved": [
+            "F11",
+            "F02",
+            "F04"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 5.5855
+        },
+        {
+          "id": "I07",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "能把录音笔里的文件传上来，再把中间一段单独发给同事吗？",
+          "evidence": [
+            "F07",
+            "F06"
+          ],
+          "retrieved": [
+            "F09",
+            "F07",
+            "F06"
+          ],
+          "recalled": 2,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 4.539
+        },
+        {
+          "id": "I08",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "云录制是联席主持人开的，结束后会生成几份，归谁保管？",
+          "evidence": [
+            "T07"
+          ],
+          "retrieved": [
+            "T05",
+            "T07",
+            "T04"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 3.4779
+        },
+        {
+          "id": "I09",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "电脑上用本地录制，别人共享的画面也会跟着保存在电脑里吗？",
+          "evidence": [
+            "T10"
+          ],
+          "retrieved": [
+            "T10",
+            "T05",
+            "T07"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 3.615
+        },
+        {
+          "id": "I10",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "创建者改逐字稿时要一直手动存吗？改错了能反悔吗？",
+          "evidence": [
+            "T11"
+          ],
+          "retrieved": [
+            "T02",
+            "T11",
+            "T03"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 4.1861
+        },
+        {
+          "id": "I11",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "Windows 参会人自己打开字幕后，其他人屏幕上也会冒出字幕吗？",
+          "evidence": [
+            "T09"
+          ],
+          "retrieved": [
+            "T09",
+            "T10",
+            "T11"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 4.2534
+        },
+        {
+          "id": "I12",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "免费账号发云录制链接，能要求先输密码吗？如果没勾允许下载，对方拿得到文件吗？",
+          "evidence": [
+            "T06",
+            "T04"
+          ],
+          "retrieved": [
+            "T06",
+            "T04",
+            "T07"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 5.1785
+        },
+        {
+          "id": "I13",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "会议里我能做本地录制，是否就可以开云录制？具体谁能开云录制？",
+          "evidence": [
+            "T05"
+          ],
+          "retrieved": [
+            "T05",
+            "T07",
+            "T04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 4.4842
+        },
+        {
+          "id": "I14",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "从 3.47.0 云录制详情页导出的 Markdown 里，除了逐字稿还带时间轴和纪要吗？",
+          "evidence": [
+            "T02"
+          ],
+          "retrieved": [
+            "T02",
+            "T03",
+            "T01"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 4.9944
+        },
+        {
+          "id": "I15",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "一份妙记最多能重新识别说话人几次？",
+          "evidence": [],
+          "retrieved": [
+            "F05",
+            "F11",
+            "F09"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 3.706
+        },
+        {
+          "id": "I16",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "个人账号没用完的语音转文字分钟数，能自动留到下个月吗？",
+          "evidence": [],
+          "retrieved": [
+            "F08",
+            "F01",
+            "F02"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 4.3354
+        },
+        {
+          "id": "I17",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "发出去的云录制密码链接默认几天过期？",
+          "evidence": [],
+          "retrieved": [
+            "T06",
+            "T05",
+            "T07"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 4.221
+        },
+        {
+          "id": "I18",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "撤回逐字稿修改一次后，还能继续撤回多少步？",
+          "evidence": [],
+          "retrieved": [
+            "T11",
+            "T02",
+            "T01"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 4.4475
+        },
+        {
+          "id": "I19",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "白金号和星钻号分别最多能登录几台机器？",
+          "evidence": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 51.0336
+        },
+        {
+          "id": "I20",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "我买的黄金会员可以在电视上登录就能看会员片吗？",
+          "evidence": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT",
+            "K-IQIYI-26Q3"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 4.89
+        },
+        {
+          "id": "I21",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "协议怎么规定 VIP 账号使用人，白金档登录上限是多少？",
+          "evidence": [
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 4.0525
+        },
+        {
+          "id": "I22",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "2026 年三季度会员服务收入有多少人民币，比一年前高还是低？",
+          "evidence": [
+            "K-IQIYI-26Q3"
+          ],
+          "retrieved": [
+            "K-IQIYI-26Q3",
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 5.7242
+        },
+        {
+          "id": "I23",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "iOS 17.11.5 更新之后，消息中心被挪到哪儿了？",
+          "evidence": [
+            "K-IOS-393765873"
+          ],
+          "retrieved": [
+            "K-IOS-393765873",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 3.6386
+        },
+        {
+          "id": "I24",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "全屏会员账号一共能登录几台，电视同时能登几台？",
+          "evidence": [
+            "MCP-MGTV-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-MGTV-LOGIN",
+            "K-MANGO-VIP",
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 3.528
+        },
+        {
+          "id": "I25",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "会员能不能提前看热门影视？具体给哪些权益在哪个页面核对？",
+          "evidence": [
+            "K-MANGO-VIP"
+          ],
+          "retrieved": [
+            "K-MANGO-VIP",
+            "MCP-MGTV-LOGIN",
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 3.3601
+        },
+        {
+          "id": "I26",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "2026 上半年广告业务和运营商业务各做了多少收入，单位按人民币亿元来？",
+          "evidence": [
+            "K-MANGO-26H1"
+          ],
+          "retrieved": [
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 4.4928
+        },
+        {
+          "id": "I27",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "9.4.9 的更新说明里，碰到使用问题怎么向客服反馈？",
+          "evidence": [
+            "K-IOS-629774477"
+          ],
+          "retrieved": [
+            "K-IOS-629774477",
+            "MCP-MGTV-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 3.6345
+        },
+        {
+          "id": "I28",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "一个优酷 VIP 账号能让三台设备同一时间享受会员权益吗？",
+          "evidence": [
+            "K-YOUKU-DEVICE"
+          ],
+          "retrieved": [
+            "K-YOUKU-DEVICE",
+            "K-YOUKU-25FY",
+            "K-IOS-336141475"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 19.0688
+        },
+        {
+          "id": "I29",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "截至 2025 年 3 月的财报里，虎鲸文娱集团收入主要来自哪两项业务？",
+          "evidence": [
+            "K-YOUKU-25FY"
+          ],
+          "retrieved": [
+            "K-YOUKU-25FY"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 3.531
+        },
+        {
+          "id": "I30",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "2024 年二季度长视频付费会员有多少，同比增长了多少？",
+          "evidence": [
+            "K-TENCENT-24Q2"
+          ],
+          "retrieved": [
+            "K-TENCENT-24Q2",
+            "K-TENCENT-FEATURES",
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 4.4235
+        },
+        {
+          "id": "I31",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "用户协议列出的功能里，有没有云同步和发布视频？",
+          "evidence": [
+            "K-TENCENT-FEATURES"
+          ],
+          "retrieved": [
+            "K-TENCENT-FEATURES",
+            "K-TENCENT-24Q2",
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 3.2502
+        },
+        {
+          "id": "I32",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "iOS 9.04.96 里宣传的《火旺》是根据哪部作品改编的？",
+          "evidence": [
+            "K-IOS-458318329"
+          ],
+          "retrieved": [
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 3.8402
+        },
+        {
+          "id": "I33",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "白金会员能同时在八台设备上播放吗？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT",
+            "K-IQIYI-26Q3"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 4,
+          "elapsed_ms": 3.9238
+        },
+        {
+          "id": "I34",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "2026 年上半年付费会员净增多少万人？",
+          "evidence": [],
+          "retrieved": [
+            "K-MANGO-26H1",
+            "K-MANGO-VIP",
+            "MCP-MGTV-LOGIN"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 4,
+          "elapsed_ms": 3.0324
+        },
+        {
+          "id": "I35",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "11.2.25 的版本日志里，新增的播放器倍速选项最高多少倍？",
+          "evidence": [],
+          "retrieved": [
+            "K-IOS-336141475",
+            "K-YOUKU-DEVICE"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 3,
+          "elapsed_ms": 3.257
+        },
+        {
+          "id": "I36",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "2024 年二季度每月平均有多少人打开过 App？",
+          "evidence": [],
+          "retrieved": [
+            "K-TENCENT-24Q2"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 3,
+          "elapsed_ms": 2.7941
+        },
+        {
+          "id": "I37",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营无理由退货的 7 天，收货当天算第一天吗？",
+          "evidence": [
+            "MCP-JD-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 2,
+          "elapsed_ms": 14.777
+        },
+        {
+          "id": "I38",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "有七天无理由标识，退回时对商品状态还有要求吗？",
+          "evidence": [
+            "MCP-JD-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 3.0005
+        },
+        {
+          "id": "I39",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "买的商品有免费上门退换权益，退回京东的运费还一律自己出吗？",
+          "evidence": [
+            "MCP-JD-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 2.7635
+        },
+        {
+          "id": "I40",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营七天无理由从哪天起算？没有特殊约定或权益，寄回去的钱通常谁付？",
+          "evidence": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 3.5194
+        },
+        {
+          "id": "I41",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "保障范围内的订单，物流显示签收以后是从几点开始计算退货时限的？",
+          "evidence": [
+            "MCP-TMALL-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 3.1001
+        },
+        {
+          "id": "I42",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "支持无理由退货的包裹我不想要了，直接拒签的来回快递费谁付？",
+          "evidence": [
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 3.0912
+        },
+        {
+          "id": "I43",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "卖家自行承诺无理由退货的商品，我无理由退回是不是只要付寄回去那一程？",
+          "evidence": [
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 2.9919
+        },
+        {
+          "id": "I44",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "七天无理由实际按多少小时算？符合范围的商品无理由退货由谁承担往返运费？",
+          "evidence": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 3.2478
+        },
+        {
+          "id": "I45",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营商品申请无理由退货后，多久能收到退款？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 2.4522
+        },
+        {
+          "id": "I46",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "包装已经撕开了，具体哪些情形仍算商品完好？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 3.8033
+        },
+        {
+          "id": "I47",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "无理由退货申请成功后，必须在几天内填上快递单号？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 3.8347
+        },
+        {
+          "id": "I48",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "质量有问题的商品被我拒签，两段运费也都要我付吗？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 3.6201
+        }
+      ]
+    },
+    "rerank": {
+      "overall": {
+        "total": 48,
+        "answerable": 36,
+        "insufficient": 12,
+        "hit1": 35,
+        "hit_at_1": 0.972222,
+        "mrr_at_3": 0.986111,
+        "recalled": 42,
+        "targets": 42,
+        "recall_at_3": 1.0,
+        "complete_at_3": 36,
+        "missing_with_candidates": 12,
+        "mean_ms": 110.4923,
+        "p95_ms": 256.7804
+      },
+      "by_industry": {
+        "协同办公": {
+          "total": 18,
+          "answerable": 14,
+          "insufficient": 4,
+          "hit1": 13,
+          "hit_at_1": 0.928571,
+          "mrr_at_3": 0.964286,
+          "recalled": 17,
+          "targets": 17,
+          "recall_at_3": 1.0,
+          "complete_at_3": 14,
+          "missing_with_candidates": 4,
+          "mean_ms": 178.4013,
+          "p95_ms": 258.0394
+        },
+        "电商售后": {
+          "total": 12,
+          "answerable": 8,
+          "insufficient": 4,
+          "hit1": 8,
+          "hit_at_1": 1.0,
+          "mrr_at_3": 1.0,
+          "recalled": 10,
+          "targets": 10,
+          "recall_at_3": 1.0,
+          "complete_at_3": 8,
+          "missing_with_candidates": 4,
+          "mean_ms": 70.7491,
+          "p95_ms": 94.964
+        },
+        "长视频": {
+          "total": 18,
+          "answerable": 14,
+          "insufficient": 4,
+          "hit1": 14,
+          "hit_at_1": 1.0,
+          "mrr_at_3": 1.0,
+          "recalled": 15,
+          "targets": 15,
+          "recall_at_3": 1.0,
+          "complete_at_3": 14,
+          "missing_with_candidates": 4,
+          "mean_ms": 69.0787,
+          "p95_ms": 153.1179
+        }
+      },
+      "pool_gt3": {
+        "total": 29,
+        "answerable": 23,
+        "insufficient": 6,
+        "hit1": 22,
+        "hit_at_1": 0.956522,
+        "mrr_at_3": 0.978261,
+        "recalled": 27,
+        "targets": 27,
+        "recall_at_3": 1.0,
+        "complete_at_3": 23,
+        "missing_with_candidates": 6,
+        "mean_ms": 142.2758,
+        "p95_ms": 257.5761
+      },
+      "cases": [
+        {
+          "id": "I01",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "电脑上开会，普通参会人怎么让会议开始录制？",
+          "evidence": [
+            "F10"
+          ],
+          "retrieved": [
+            "F10",
+            "F09",
+            "F04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 111.3684
+        },
+        {
+          "id": "I02",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "同事接手我的妙记后，我还能改里面的内容吗？指管理员移交的场景。",
+          "evidence": [
+            "F09"
+          ],
+          "retrieved": [
+            "F09",
+            "F04",
+            "F07"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 257.5761
+        },
+        {
+          "id": "I03",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "旧文件里有两个人的发言被算到一起。妙记创建 45 天了，还能重新拆分吗？",
+          "evidence": [
+            "F05"
+          ],
+          "retrieved": [
+            "F05",
+            "F07",
+            "F04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 244.4177
+        },
+        {
+          "id": "I04",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "想往剪辑软件里加字幕，可以直接导一份 SRT 吗？",
+          "evidence": [
+            "F02"
+          ],
+          "retrieved": [
+            "F03",
+            "F02",
+            "F01"
+          ],
+          "recalled": 1,
+          "first_rank": 2,
+          "pool_size": 11,
+          "elapsed_ms": 75.5005
+        },
+        {
+          "id": "I05",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "手机上用播客模式听访谈，看到关键词以后点字幕能从那里开始听吗？",
+          "evidence": [
+            "F03"
+          ],
+          "retrieved": [
+            "F03",
+            "F01",
+            "F07"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 73.6505
+        },
+        {
+          "id": "I06",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "我在会议历史里看到妙记但读不了，该找谁申请？拿到阅读权是否就肯定能导出？",
+          "evidence": [
+            "F11",
+            "F04"
+          ],
+          "retrieved": [
+            "F11",
+            "F04",
+            "F02"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 258.0394
+        },
+        {
+          "id": "I07",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "能把录音笔里的文件传上来，再把中间一段单独发给同事吗？",
+          "evidence": [
+            "F07",
+            "F06"
+          ],
+          "retrieved": [
+            "F07",
+            "F06",
+            "F10"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 187.5994
+        },
+        {
+          "id": "I08",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "云录制是联席主持人开的，结束后会生成几份，归谁保管？",
+          "evidence": [
+            "T07"
+          ],
+          "retrieved": [
+            "T07",
+            "T05",
+            "T04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 256.7804
+        },
+        {
+          "id": "I09",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "电脑上用本地录制，别人共享的画面也会跟着保存在电脑里吗？",
+          "evidence": [
+            "T10"
+          ],
+          "retrieved": [
+            "T10",
+            "T03",
+            "T05"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 160.3756
+        },
+        {
+          "id": "I10",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "创建者改逐字稿时要一直手动存吗？改错了能反悔吗？",
+          "evidence": [
+            "T11"
+          ],
+          "retrieved": [
+            "T11",
+            "T01",
+            "T03"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 154.8654
+        },
+        {
+          "id": "I11",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "Windows 参会人自己打开字幕后，其他人屏幕上也会冒出字幕吗？",
+          "evidence": [
+            "T09"
+          ],
+          "retrieved": [
+            "T09",
+            "T11",
+            "T02"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 104.5016
+        },
+        {
+          "id": "I12",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "免费账号发云录制链接，能要求先输密码吗？如果没勾允许下载，对方拿得到文件吗？",
+          "evidence": [
+            "T06",
+            "T04"
+          ],
+          "retrieved": [
+            "T04",
+            "T06",
+            "T01"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 225.7337
+        },
+        {
+          "id": "I13",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "会议里我能做本地录制，是否就可以开云录制？具体谁能开云录制？",
+          "evidence": [
+            "T05"
+          ],
+          "retrieved": [
+            "T05",
+            "T07",
+            "T04"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 209.1994
+        },
+        {
+          "id": "I14",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "从 3.47.0 云录制详情页导出的 Markdown 里，除了逐字稿还带时间轴和纪要吗？",
+          "evidence": [
+            "T02"
+          ],
+          "retrieved": [
+            "T02",
+            "T03",
+            "T01"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 11,
+          "elapsed_ms": 226.58
+        },
+        {
+          "id": "I15",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "一份妙记最多能重新识别说话人几次？",
+          "evidence": [],
+          "retrieved": [
+            "F05",
+            "F01",
+            "F04"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 199.1101
+        },
+        {
+          "id": "I16",
+          "industry": "协同办公",
+          "product": "飞书妙记",
+          "query": "个人账号没用完的语音转文字分钟数，能自动留到下个月吗？",
+          "evidence": [],
+          "retrieved": [
+            "F08",
+            "F01",
+            "F03"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 144.3079
+        },
+        {
+          "id": "I17",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "发出去的云录制密码链接默认几天过期？",
+          "evidence": [],
+          "retrieved": [
+            "T02",
+            "T01",
+            "T03"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 195.2288
+        },
+        {
+          "id": "I18",
+          "industry": "协同办公",
+          "product": "腾讯会议",
+          "query": "撤回逐字稿修改一次后，还能继续撤回多少步？",
+          "evidence": [],
+          "retrieved": [
+            "T11",
+            "T03",
+            "T02"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 11,
+          "elapsed_ms": 126.3882
+        },
+        {
+          "id": "I19",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "白金号和星钻号分别最多能登录几台机器？",
+          "evidence": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 3.7946
+        },
+        {
+          "id": "I20",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "我买的黄金会员可以在电视上登录就能看会员片吗？",
+          "evidence": [
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT",
+            "K-IQIYI-26Q3"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 74.4241
+        },
+        {
+          "id": "I21",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "协议怎么规定 VIP 账号使用人，白金档登录上限是多少？",
+          "evidence": [
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 79.0767
+        },
+        {
+          "id": "I22",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "2026 年三季度会员服务收入有多少人民币，比一年前高还是低？",
+          "evidence": [
+            "K-IQIYI-26Q3"
+          ],
+          "retrieved": [
+            "K-IQIYI-26Q3",
+            "K-IQIYI-ACCOUNT",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 118.3771
+        },
+        {
+          "id": "I23",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "iOS 17.11.5 更新之后，消息中心被挪到哪儿了？",
+          "evidence": [
+            "K-IOS-393765873"
+          ],
+          "retrieved": [
+            "K-IOS-393765873",
+            "MCP-IQIYI-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 101.6058
+        },
+        {
+          "id": "I24",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "全屏会员账号一共能登录几台，电视同时能登几台？",
+          "evidence": [
+            "MCP-MGTV-LOGIN"
+          ],
+          "retrieved": [
+            "MCP-MGTV-LOGIN",
+            "K-MANGO-VIP",
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 114.4371
+        },
+        {
+          "id": "I25",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "会员能不能提前看热门影视？具体给哪些权益在哪个页面核对？",
+          "evidence": [
+            "K-MANGO-VIP"
+          ],
+          "retrieved": [
+            "K-MANGO-VIP",
+            "MCP-MGTV-LOGIN",
+            "K-IOS-629774477"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 153.1179
+        },
+        {
+          "id": "I26",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "2026 上半年广告业务和运营商业务各做了多少收入，单位按人民币亿元来？",
+          "evidence": [
+            "K-MANGO-26H1"
+          ],
+          "retrieved": [
+            "K-MANGO-26H1"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 5.3767
+        },
+        {
+          "id": "I27",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "9.4.9 的更新说明里，碰到使用问题怎么向客服反馈？",
+          "evidence": [
+            "K-IOS-629774477"
+          ],
+          "retrieved": [
+            "K-IOS-629774477",
+            "MCP-MGTV-LOGIN"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 4,
+          "elapsed_ms": 79.775
+        },
+        {
+          "id": "I28",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "一个优酷 VIP 账号能让三台设备同一时间享受会员权益吗？",
+          "evidence": [
+            "K-YOUKU-DEVICE"
+          ],
+          "retrieved": [
+            "K-YOUKU-DEVICE",
+            "K-IOS-336141475",
+            "K-YOUKU-25FY"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 85.2263
+        },
+        {
+          "id": "I29",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "截至 2025 年 3 月的财报里，虎鲸文娱集团收入主要来自哪两项业务？",
+          "evidence": [
+            "K-YOUKU-25FY"
+          ],
+          "retrieved": [
+            "K-YOUKU-25FY"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 3.2005
+        },
+        {
+          "id": "I30",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "2024 年二季度长视频付费会员有多少，同比增长了多少？",
+          "evidence": [
+            "K-TENCENT-24Q2"
+          ],
+          "retrieved": [
+            "K-TENCENT-24Q2",
+            "K-IOS-458318329",
+            "K-TENCENT-FEATURES"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 92.1331
+        },
+        {
+          "id": "I31",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "用户协议列出的功能里，有没有云同步和发布视频？",
+          "evidence": [
+            "K-TENCENT-FEATURES"
+          ],
+          "retrieved": [
+            "K-TENCENT-FEATURES",
+            "K-IOS-458318329",
+            "K-TENCENT-24Q2"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 80.5465
+        },
+        {
+          "id": "I32",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "iOS 9.04.96 里宣传的《火旺》是根据哪部作品改编的？",
+          "evidence": [
+            "K-IOS-458318329"
+          ],
+          "retrieved": [
+            "K-IOS-458318329"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 3,
+          "elapsed_ms": 4.3599
+        },
+        {
+          "id": "I33",
+          "industry": "长视频",
+          "product": "爱奇艺",
+          "query": "白金会员能同时在八台设备上播放吗？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-IQIYI-LOGIN",
+            "K-IQIYI-ACCOUNT",
+            "K-IQIYI-26Q3"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 4,
+          "elapsed_ms": 100.0996
+        },
+        {
+          "id": "I34",
+          "industry": "长视频",
+          "product": "芒果TV",
+          "query": "2026 年上半年付费会员净增多少万人？",
+          "evidence": [],
+          "retrieved": [
+            "K-MANGO-26H1",
+            "K-MANGO-VIP",
+            "MCP-MGTV-LOGIN"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 4,
+          "elapsed_ms": 84.6905
+        },
+        {
+          "id": "I35",
+          "industry": "长视频",
+          "product": "优酷视频",
+          "query": "11.2.25 的版本日志里，新增的播放器倍速选项最高多少倍？",
+          "evidence": [],
+          "retrieved": [
+            "K-IOS-336141475",
+            "K-YOUKU-DEVICE"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 3,
+          "elapsed_ms": 60.0014
+        },
+        {
+          "id": "I36",
+          "industry": "长视频",
+          "product": "腾讯视频",
+          "query": "2024 年二季度每月平均有多少人打开过 App？",
+          "evidence": [],
+          "retrieved": [
+            "K-TENCENT-24Q2"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 3,
+          "elapsed_ms": 3.1744
+        },
+        {
+          "id": "I37",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营无理由退货的 7 天，收货当天算第一天吗？",
+          "evidence": [
+            "MCP-JD-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 86.614
+        },
+        {
+          "id": "I38",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "有七天无理由标识，退回时对商品状态还有要求吗？",
+          "evidence": [
+            "MCP-JD-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 91.187
+        },
+        {
+          "id": "I39",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "买的商品有免费上门退换权益，退回京东的运费还一律自己出吗？",
+          "evidence": [
+            "MCP-JD-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-JD-FREIGHT",
+            "MCP-JD-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 92.5159
+        },
+        {
+          "id": "I40",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营七天无理由从哪天起算？没有特殊约定或权益，寄回去的钱通常谁付？",
+          "evidence": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 94.964
+        },
+        {
+          "id": "I41",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "保障范围内的订单，物流显示签收以后是从几点开始计算退货时限的？",
+          "evidence": [
+            "MCP-TMALL-RETURNS"
+          ],
+          "retrieved": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 54.8761
+        },
+        {
+          "id": "I42",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "支持无理由退货的包裹我不想要了，直接拒签的来回快递费谁付？",
+          "evidence": [
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 59.5834
+        },
+        {
+          "id": "I43",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "卖家自行承诺无理由退货的商品，我无理由退回是不是只要付寄回去那一程？",
+          "evidence": [
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 1,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 62.7087
+        },
+        {
+          "id": "I44",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "七天无理由实际按多少小时算？符合范围的商品无理由退货由谁承担往返运费？",
+          "evidence": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 2,
+          "first_rank": 1,
+          "pool_size": 2,
+          "elapsed_ms": 44.3215
+        },
+        {
+          "id": "I45",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "自营商品申请无理由退货后，多久能收到退款？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 77.5857
+        },
+        {
+          "id": "I46",
+          "industry": "电商售后",
+          "product": "京东",
+          "query": "包装已经撕开了，具体哪些情形仍算商品完好？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-JD-RETURNS",
+            "MCP-JD-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 84.5748
+        },
+        {
+          "id": "I47",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "无理由退货申请成功后，必须在几天内填上快递单号？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-TMALL-RETURNS",
+            "MCP-TMALL-FREIGHT"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 40.1235
+        },
+        {
+          "id": "I48",
+          "industry": "电商售后",
+          "product": "天猫",
+          "query": "质量有问题的商品被我拒签，两段运费也都要我付吗？",
+          "evidence": [],
+          "retrieved": [
+            "MCP-TMALL-FREIGHT",
+            "MCP-TMALL-RETURNS"
+          ],
+          "recalled": 0,
+          "first_rank": null,
+          "pool_size": 2,
+          "elapsed_ms": 59.9347
+        }
+      ]
+    }
+  }
+}
