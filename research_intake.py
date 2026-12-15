@@ -216,10 +216,15 @@ def _collect_product_pages(product, urls, dimensions, seed_cards):
             site, directory = discover_official_site(product, " ".join(dimensions))
         except DiscoveryIssue as exc:
             return existing, [f"{product}：{exc}。"]
+        except (requests.RequestException, DirectoryUnavailable, TimeoutError):
+            return existing, [f"{product}：查询产品目录失败。" + ("已保留本地资料。" if existing else "本次没有本地资料。")]
         urls = [site]
         notes.append(f"{product}：通过 {directory} 找到 {site} 。")
         if urlsplit(site).hostname != "apps.apple.com" and any(_PLANS.search(d) for d in dimensions):
-            candidates, discovery_notes = discover_product_pages(product, site, dimensions)
+            try:
+                candidates, discovery_notes = discover_product_pages(product, site, dimensions)
+            except (requests.RequestException, TimeoutError):
+                candidates, discovery_notes = [], [f"{product}：补查详情页失败，继续使用已知来源。"]
             suite = _suite_pages(product, " ".join(dimensions))
             urls = list(dict.fromkeys([*suite[1:], *[c["url"] for c in candidates], *urls]))[:4]
             notes.extend(discovery_notes)
@@ -229,6 +234,8 @@ def _collect_product_pages(product, urls, dimensions, seed_cards):
         cards, issues = collect_web_sources_with_diagnostics(product, urls, dimensions)
     except WebSourceError as exc:
         cards, issues = [], [str(exc)]
+    except (requests.RequestException, TimeoutError):
+        cards, issues = [], ["读取网页失败，保留已有资料。"]
     return existing + cards, notes + [f"{product}：{issue}" for issue in issues]
 
 
@@ -256,6 +263,14 @@ def _collect_product(product, urls, dimensions, seed_cards, scenario):
 
     other = [d for d in dimensions if d not in market]
     cards = market_cards(product, market, scenario)
+    if not urls:
+        known_ids = {card["id"] for card in cards}
+        for card in seed_cards:
+            if card["product"] != product or card["id"] in known_ids or card.get("source_kind") == "market_report":
+                continue
+            if usable_market_excerpt(card, product, market, scenario):
+                cards.append(card)
+                known_ids.add(card["id"])
     remaining = list(urls)
     if urls:
         # An explicitly selected source takes priority. A known report URL can
@@ -265,9 +280,11 @@ def _collect_product(product, urls, dimensions, seed_cards, scenario):
         known = {c["url"].partition("#")[0] for c in cards}
         remaining = [url for url in urls if url.partition("#")[0] not in known]
     notes = []
-    if cards:
+    if any(c.get("source_kind") == "market_report" for c in cards):
         notes.append(f"{product}：采用已核对的公开报告摘录，统计月份见来源标题。")
     covered = {d for c in cards for d in c["tags"]}
+    if re.search(r"最新|最近|当前|目前|实时", scenario):
+        covered.clear()
     missing = [d for d in market if d not in covered]
     # An undefined ratio cannot be searched or calculated consistently.
     searchable = [d for d in missing if not is_rate_dimension(d)

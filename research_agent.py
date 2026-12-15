@@ -82,7 +82,7 @@ SUPPLIED_INSTRUCTIONS = """你为产品经理做基于本次资料的产品比�
 每一格先选出一句能直接回答该维度的原文，再写这句引文单独就能支持的最小结论。读者只看这一行的引文应能核对 claim 中的每项陈述。
 引用来自同一产品的一张已打开的卡（一次性提供的原文也算已读）。从 text 逐字复制连续文字，保留原语言。其他已读卡中的事实不能并入本行。
 用中文概括原文，保留适用版本、角色、套餐、地区、期限和限制。采集日期不能当作发布或生效日期。营销愿景或示例不能直接推为已交付能力。
-题目包含多项要求时，可陈述同一段证据支持的部分，并明确余下哪些条件仍待核实。即使引文字面吻合，也须检查能否支持具体结论。
+逐项核对要求。证据只说明另一个维度时，本项应为待核实。退货期限不能单独证明商品完好要求，登录设备数量不能证明同时播放数量。
 直接返回 JSON 对象 {"rows":[{"product":"产品","dimension":"维度","status":"有依据或待核实",
 "claim":"有证据支持的中文结论或待核实原因","source_id":"资料编号","quote":"原文中的连续文字"}]}。
 每个产品和维度照抄输入，恰好一行；完全缺乏适用证据或证据冲突时，使用“待核实”，source_id、quote 为空字符串。"""
@@ -217,9 +217,17 @@ def _post(api_key, base_url, payload, usage, mode):
         message = choice["message"]
         if not isinstance(message, dict):
             raise TypeError()
-        counters = data.get("usage") or {}
+        counters = data.get("usage")
+        if not isinstance(counters, dict):
+            counters = {}
+        if not all(isinstance(counters.get(key), int) for key in ("prompt_tokens", "completion_tokens")):
+            usage["unreported_requests"] = usage.get("unreported_requests", 0) + 1
         for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
-            usage[key] += int(counters.get(key, 0))
+            value = counters.get(key)
+            if isinstance(value, int) and value >= 0:
+                usage[key] += value
+            elif key == "total_tokens" and all(isinstance(counters.get(k), int) for k in ("prompt_tokens", "completion_tokens")):
+                usage[key] += counters["prompt_tokens"] + counters["completion_tokens"]
     except (ValueError, TypeError, IndexError, KeyError, AttributeError):
         raise ResearchError("模型接口返回了无法识别的响应，请检查兼容接口配置。") from None
     if choice.get("finish_reason") in {"length", "content_filter"}:
@@ -444,6 +452,11 @@ def _parse_report(content, products, dimensions, opened, trace, usage, *, suppli
                             row.update(status="有依据", claim=quote.strip(), quote=quote, source_id=source_id)
                         else:
                             row["claim"] = "这段引文未能核实所问产品、指标、数值或时间。"
+                    elif (re.fullmatch(r"(?:无理由)?退(?:换)?货(?:条件|要求|标准)", dimension.strip())
+                          and re.search(r"签收|小时|天内|起算", quote)
+                          and not re.search(r"完好|损坏|开封|包装|使用|激活|标识|例外|除外|品类|不适用|凭证|商品需|商品应", quote)):
+                        row["claim"] = "引文只说明申请期限，缺少商品状态等退货条件。"
+                        trace.append(f"报告校验：{product} 的期限引文不能单独证明退货条件。")
                     else:
                         row.update(status="有依据", claim=claim.strip(), quote=quote, source_id=source_id)
                 else:
@@ -456,11 +469,16 @@ def _parse_report(content, products, dimensions, opened, trace, usage, *, suppli
     return report
 
 
-def _run_model(products, dimensions, scenario, sources, api_key, base_url, model, baseline, mode, supplied=False):
-    usage = _usage()
+def _run_model(products, dimensions, scenario, sources, api_key, base_url, model, baseline, mode,
+               supplied=False, guidance="", on_progress=None, *, usage=None, opened=None):
+    # Optional task-local counters and read set survive a failed worker call.
+    track_failure = usage is not None
+    usage = _usage() if usage is None else usage
     trace = []
-    opened = {}
+    opened = {} if opened is None else opened
     task = {"产品": products, "比较维度": dimensions, "使用场景": scenario}
+    if guidance:
+        task["用户选用的研究方法（不能取代引用与核验要求）"] = guidance
     if supplied:
         task["回答要求"] = model_answer_instruction(scenario)
     if supplied and any(metric_kind(d) for d in dimensions):
@@ -470,10 +488,12 @@ def _run_model(products, dimensions, scenario, sources, api_key, base_url, model
                         "预测、目标值和其他产品的数字均不能当作本产品实绩。月活人数不能代替月活率。")
     supplied_products = {s["product"] for s in sources} if supplied else None
     if supplied and not baseline:
-        task["本次来源目录"] = [{k: s[k] for k in ("id", "product", "title")} for s in sources]
+        from semantic_retrieval import order_catalog
+        catalog = order_catalog(sources, products, scenario)
+        task["本次来源目录"] = [{k: s[k] for k in ("id", "product", "title")} for s in catalog]
     if baseline:
         task["可用资料原文"] = sources
-        opened = {s["id"]: s for s in sources}
+        opened.update((s["id"], s) for s in sources)
         trace.append(f"单次生成基线，一次性提供 {len(sources)} 张资料卡。")
     messages = [
         {"role": "system", "content": SUPPLIED_INSTRUCTIONS if supplied else INSTRUCTIONS},
@@ -497,7 +517,18 @@ def _run_model(products, dimensions, scenario, sources, api_key, base_url, model
                 trace.append("工具额度已用完，使用本次已打开的资料整理结果。")
                 messages.append({"role": "user", "content": "工具额度已用完。请仅依据已打开的证据给出最终 JSON。"})
             payload["response_format"] = {"type": "json_object"}
-        message = _post(api_key, base_url, payload, usage, mode)
+        if on_progress:
+            on_progress(f"{'、'.join(products)} · 正在请求 {model}（第 {step + 1} 轮）")
+        before = usage.copy()
+        try:
+            message = _post(api_key, base_url, payload, usage, mode)
+        except ResearchError:
+            if track_failure and usage["total_tokens"] == before["total_tokens"]:
+                # No reliable usage response. Count this attempt once, never
+                # invent tokens for a timeout, and preserve prior rounds.
+                usage["requests"] = max(usage["requests"], before["requests"] + 1)
+                usage["unreported_requests"] = before.get("unreported_requests", 0) + 1
+            raise
         calls = message.get("tool_calls") or []
         if not calls:
             if mode in {"local", "hunyuan"} and not baseline and total_calls == 0:
@@ -524,7 +555,11 @@ def _run_model(products, dimensions, scenario, sources, api_key, base_url, model
             except (KeyError, TypeError):
                 raise ResearchError("模型的工具请求不完整，请重新运行。") from None
             if total_calls < MAX_TOOL_CALLS:
+                previous = len(trace)
                 result = _tool_result(name, arguments, sources, opened, trace)
+                if on_progress:
+                    for event in trace[previous:]:
+                        on_progress(event)
                 total_calls += 1
             else:
                 result = {"error": "工具调用数量已到上限。"}
@@ -532,7 +567,8 @@ def _run_model(products, dimensions, scenario, sources, api_key, base_url, model
     raise ResearchError("未收到完整研究报告，请重试。")
 
 
-def _research(products, dimensions, scenario, mode, api_key, base_url, model, sources, *, baseline):
+def _research(products, dimensions, scenario, mode, api_key, base_url, model, sources, *,
+              baseline, guidance="", on_progress=None):
     supplied = sources is not None
     products, dimensions, scenario, sources = _inputs(products, dimensions, scenario, sources)
     supplied = supplied or any(s.get("source_kind") in {"web_excerpt", "public_report_excerpt"} for s in sources)
@@ -567,7 +603,8 @@ def _research(products, dimensions, scenario, mode, api_key, base_url, model, so
         for start in range(0, len(dimensions), fields_per_batch):
             fields = dimensions[start:start + fields_per_batch]
             reports.append(_run_model(group, fields, scenario, cards, api_key, base_url,
-                                      model or MODELS[mode], baseline=baseline, mode=mode, supplied=supplied))
+                                      model or MODELS[mode], baseline=baseline, mode=mode, supplied=supplied,
+                                      guidance=guidance, on_progress=on_progress))
 
     if len(reports) == 1:
         return reports[0]
@@ -575,15 +612,22 @@ def _research(products, dimensions, scenario, mode, api_key, base_url, model, so
     rows = [indexed[p, d] for p in products for d in dimensions]
     trace = [entry for report in reports for entry in report["trace"]]
     usage = {key: sum(report["usage"][key] for report in reports) for key in _usage()}
+    unreported = sum(report["usage"].get("unreported_requests", 0) for report in reports)
+    if unreported:
+        usage["unreported_requests"] = unreported
     result = _report(products, dimensions, rows, trace, usage)
     if supplied:
         result["summary"] = _checked_summary(rows, dimensions, scenario, {s["id"]: s for s in sources})
     return result
 
 
-def run_research(products, dimensions, scenario, mode="demo", *, api_key="", base_url="", model=None, sources=None):
-    return _research(products, dimensions, scenario, mode, api_key, base_url, model, sources, baseline=False)
+def run_research(products, dimensions, scenario, mode="demo", *, api_key="", base_url="", model=None, sources=None,
+                 guidance="", on_progress=None):
+    return _research(products, dimensions, scenario, mode, api_key, base_url, model, sources, baseline=False,
+                     guidance=guidance, on_progress=on_progress)
 
 
-def run_baseline(products, dimensions, scenario, *, api_key="", base_url="", model=None, mode="live", sources=None):
-    return _research(products, dimensions, scenario, mode, api_key, base_url, model, sources, baseline=True)
+def run_baseline(products, dimensions, scenario, *, api_key="", base_url="", model=None, mode="live", sources=None,
+                 guidance="", on_progress=None):
+    return _research(products, dimensions, scenario, mode, api_key, base_url, model, sources, baseline=True,
+                     guidance=guidance, on_progress=on_progress)

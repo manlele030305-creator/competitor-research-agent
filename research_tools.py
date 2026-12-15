@@ -23,16 +23,44 @@ TEXT_ANCHOR = re.compile(r"[这那某](?:一)?[句话段行]|文字|字幕|转�
 LISTEN_FROM_ANCHOR = re.compile(r"(?:开始|重新|再)听|听起|听一遍")
 
 
-def lexical_terms(text: str) -> set[str]:
-    """Use Latin words and adjacent Chinese characters, including mixed-format file names."""
+# These expressions only nominate candidates. In particular, logging in and
+# playing a video concurrently require different evidence.
+_CONCEPTS = tuple(re.compile(pattern) for pattern in (
+    r"运费|邮费|快递费|邮寄费|寄件费|shipping (?:fee|cost)",
+    r"退(?:货|换|款)(?:申请)?(?:期限|时限|窗口)|(?:几天|多久)(?:之?内)?(?:可以|能|可)?退货?|return window",
+    r"登[录陆](?:设备|终端|几台|多少台)|(?:设备|终端|几台).{0,5}登[录陆]|device logins?",
+    r"(?:同时|并发|同一时间).{0,8}(?:观看|播放|收看|观影|看视频)|concurrent streams?",
+    r"月活|(?<![a-z])mau(?![a-z])|monthly active users?",
+    r"日活|(?<![a-z])dau(?![a-z])|daily active users?",
+    r"订阅价格|订阅费|会员费|会员价格|会员收费|subscription (?:fee|price)",
+    r"版本日志|更新日志|版本说明|更新说明|release notes|changelog",
+    r"云端录制|云录制|在线录制|cloud recording",
+    r"访问权限|阅读权限|查看权限|查阅权限|查看许可|view access",
+    r"转移所有权|移交所有权|更换所有者|转让所有权|transfer ownership",
+))
+_QUESTION_WORDS = {"可以", "是否", "如何", "什么", "几个", "多少", "哪个", "哪些", "能否",
+                   "支持", "请问", "怎么", "对比", "比较", "需要", "the", "and", "can"}
+
+
+def _tokens(text):
+    """Retain repetition for BM25 term frequency; tokenize Chinese as bigrams."""
     words = re.findall(r"[a-z0-9]+|[\u3400-\u9fff]+", normalize("NFKC", text).casefold())
-    terms = set()
     for word in words:
         if word.isascii() or len(word) == 1:
-            terms.add(word)
+            yield word
         else:
-            terms.update(word[k:k + 2] for k in range(len(word) - 1))
-    return terms
+            for k in range(len(word) - 1):
+                yield word[k:k + 2]
+
+
+def lexical_terms(text: str) -> set[str]:
+    return set(_tokens(text))
+
+
+def _search_text(value):
+    # Split calendar expressions like 本月活动 before producing bigrams and
+    # matching aliases, otherwise 月活 is interpreted as an audience metric.
+    return re.sub(r"(?<=[月日])(?=活动)", " ", normalize("NFKC", value).casefold())
 
 
 def load_sources() -> list[dict]:
@@ -104,11 +132,19 @@ def validate_sources(sources, *, products=None) -> list[dict]:
     return validated
 
 
-def search_sources(sources: list[dict], product: str, query: str) -> list[dict]:
+def search_sources(sources: list[dict], product: str, query: str, *, strategy=None) -> list[dict]:
     """Return up to three candidate cards. Full excerpts require read_source."""
     product = product.strip()
-    query = normalize("NFKC", query).casefold().strip()
-    if not query:
+    query = _search_text(query).strip()
+    if product:
+        name = normalize("NFKC", product).casefold()
+        if name.isascii():
+            query = re.sub(r"(?<![a-z0-9])" + re.escape(name) + r"(?![a-z0-9])", " ", query).strip()
+        else:
+            query = query.replace(name, " ").strip()
+    pool = [s for s in sources if not product or product == s["product"]]
+    query_terms = lexical_terms(query) - _QUESTION_WORDS
+    if not pool or not query_terms:
         return []
 
     wanted_dimensions = {
@@ -118,32 +154,41 @@ def search_sources(sources: list[dict], product: str, query: str) -> list[dict]:
     }
     if TEXT_ANCHOR.search(query) and LISTEN_FROM_ANCHOR.search(query):
         wanted_dimensions.add("回听原话")
-    pool = [s for s in sources if not product or product == s["product"]]
-    indexed = [
-        lexical_terms(" ".join([s["title"], s["text"], *s["tags"], *s.get("keywords", [])]))
-        for s in pool
-    ]
-    frequency = Counter(t for terms in indexed for t in terms)
-    query_terms = lexical_terms(query.replace(product.casefold(), "") if product else query)
+    concepts = [pattern for pattern in _CONCEPTS if pattern.search(query)]
+    documents = []
+    frequency = Counter()
+    for source in pool:
+        fields = set(source["tags"] + source.get("keywords", []))
+        body = " ".join((source["title"], source["text"], *sorted(fields)))
+        body = _search_text(body)
+        counts = Counter(_tokens(body))
+        frequency.update(counts.keys())
+        documents.append((source, fields, body, counts))
+    average = sum(counts.total() for _, _, _, counts in documents) / len(pool) or 1
+
+    # BM25 saturates repeated terms and compensates for long web excerpts.
+    k1, b = 1.2, 0.75
+    weights = {term: math.log((len(pool) + 1) / (frequency[term] + 0.5))
+               for term in sorted(query_terms) if frequency[term]}
     ranked = []
-    for source, terms in zip(pool, indexed):
-        tags = source.get("tags", [])
-        score = 5 * len(wanted_dimensions.intersection(tags))
-        for keyword in source.get("keywords", []) + tags:
-            if keyword.casefold() in query:
-                score += 2
-        if query in (source["title"] + source["text"]).casefold():
+    for source, fields, body, counts in documents:
+        norm = k1 * (1 - b + b * counts.total() / average)
+        score = sum(idf * (k1 + 1) * counts[t] / (counts[t] + norm)
+                    for t, idf in weights.items() if t in counts)
+        score += 5 * len(wanted_dimensions.intersection(source["tags"]))
+        score += 3 * sum(bool(pattern.search(body)) for pattern in concepts)
+        score += 2 * sum(_search_text(word) in query for word in fields)
+        if query in body:
             score += 1
-        # Rare terms distinguish clauses such as download rights and file formats.
-        shared = query_terms & terms
-        score += sum(math.log((len(pool) + 1) / frequency[t]) for t in sorted(shared))
         if score:
             ranked.append((score, source))
 
     ranked.sort(key=lambda item: -item[0])
+    from semantic_retrieval import select_candidates
+    selected = select_candidates(query, pool, [card for _, card in ranked], strategy)
     return [
         {key: source[key] for key in ("id", "product", "title", "tags")}
-        for score, source in ranked[:3]
+        for source in selected
     ]
 
 

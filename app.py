@@ -3,6 +3,8 @@
 import re
 import sys
 from datetime import datetime
+from functools import partial
+from time import perf_counter
 
 import streamlit as st
 
@@ -15,6 +17,8 @@ from research_intake import prepare_research_sources
 from research_question import named_products_in_question, plan_question, question_after_product_names
 from research_scope import MAX_PRODUCTS, validate_products
 from research_tools import load_sources
+from research_metrics import finish, log_failure, measured
+from semantic_retrieval import LABELS, available, retrieval_session
 
 
 DEFAULT_DIMENSIONS = ["回听原话", "导出逐字稿", "免费额度"]
@@ -264,8 +268,30 @@ def local_model_status():
 
 def main():
     st.set_page_config(page_title="竞品研究助手", layout="wide")
-    st.title("竞品研究助手")
-    source_mode = st.radio("研究范围", [ANY_PRODUCTS, LIBRARY], horizontal=True, key="source_mode")
+    from weekly_subscription import start_app_scheduler
+    start_app_scheduler()
+    page = st.sidebar.radio("工作台", ["研究对话", "知识库", "订阅任务", "工具中心", "评测与成本", "表单研究"],
+                            key="workspace_page")
+    if page == "评测与成本":
+        from analytics_ui import render_dashboard
+        render_dashboard()
+        return
+    if page not in ("知识库", "订阅任务"):
+        st.title("竞品研究助手" if page == "研究对话" else page)
+    if page == "知识库":
+        from knowledge_ui import render_knowledge_page
+        render_knowledge_page()
+        return
+    if page == "订阅任务":
+        from knowledge_ui import render_subscription_page
+        render_subscription_page()
+        return
+    if page == "工具中心":
+        from workbench_tools import render_tool_center
+        render_tool_center()
+        return
+    source_mode = (st.radio("研究范围", [ANY_PRODUCTS, LIBRARY], horizontal=True, key="source_mode")
+                   if page == "表单研究" else ANY_PRODUCTS)
     custom = source_mode == ANY_PRODUCTS
     library_error = ""
     try:
@@ -311,7 +337,7 @@ def main():
                 local_status = local_model_status()
                 if local_status:
                     st.warning(local_status)
-                    st.caption("安装 Ollama 后运行 ollama serve 启动服务。若尚未下载模型，在另一个终端运行 ollama pull qwen3:4b。")
+                    st.caption("如需启动项目自带的 Ollama，请在项目目录运行 python start_local.py。")
                     st.button("重新检测本机模型")
                 else:
                     st.caption("本机 Ollama 已就绪。")
@@ -320,7 +346,7 @@ def main():
                 provider = "腾讯 TokenHub"
                 saved_key = get_api_key("hunyuan")
                 base_url = TOKENHUB_BASE_URL
-                key_setup = "配置 TOKENHUB_API_KEY 环境变量"
+                key_setup = "设置 TOKENHUB_API_KEY，或在 Windows 运行 python cloud_settings.py --provider hunyuan"
             else:
                 provider = "百炼"
                 saved_key = get_api_key()
@@ -350,6 +376,40 @@ def main():
                     st.markdown(f"**{source['id']}** · [{source['title']}]({source['url']})")
                     st.caption(f"{source['product']} · {source['date']} · {source['text']}")
 
+    retrieval, team = "lexical", False
+    if strategy == AGENT:
+        choices = available()
+        default = "rerank" if "rerank" in choices else "lexical"
+        retrieval = st.sidebar.selectbox("资料检索方式", choices, index=choices.index(default),
+                                         format_func=LABELS.get, key="retrieval_strategy",
+                                         help="按产品查找资料。混合检索结合关键词与本地语义向量，重排模型再逐项评估相关性。")
+        if retrieval == "rerank":
+            st.sidebar.caption("本地模型对最多 8 条候选重排，返回前 3 条。首次加载会稍慢。")
+        elif "rerank" not in choices:
+            st.sidebar.caption("安装本地检索模型后可开启语义检索与重排。安装步骤见项目说明。")
+        if page == "研究对话" and mode != "demo":
+            team = st.sidebar.checkbox("多 Agent 并行研究", key="team_research",
+                                       help="每款产品独立查证，最多 3 路并发。漏读相关资料时，每款产品最多额外复核一次。")
+            if team:
+                st.sidebar.caption("独立研究与复核可能增加模型请求和费用。")
+    plan = "demo" if mode == "demo" else "direct" if strategy == DIRECT else "team" if team else "agent"
+    if page == "研究对话":
+        from chat_workspace import render_chat
+        from intent_planner import resolve_intent
+        from workbench_tools import connector_labels, skill_labels
+        from workspace_research import run_workspace_research
+        options = dict(mode=mode, model=model, api_key=api_key, base_url=base_url)
+        execute = partial(run_workspace_research, **options, direct=strategy == DIRECT, **({"team": True} if team else {}))
+        run = partial(measured, execute, channel="chat", model_mode=mode, strategy=plan, retrieval=retrieval)
+        resolver = None
+        if mode != "demo" and (api_key or local):
+            if st.sidebar.checkbox("复杂问题用模型辅助解析", value=True,
+                                   help="遇到复杂表述时，先用所选模型提取产品和维度。最多增加一次模型调用，计入本轮用量。"):
+                resolver = partial(resolve_intent, **options)
+        render_chat(run, skill_labels(), connector_labels(), markdown_export=markdown_report,
+                    resolve_intent=resolver)
+        return
+
     urls_by_product = {}
     question_notes = []
     if custom:
@@ -370,7 +430,7 @@ def main():
     dimensions = list(dict.fromkeys(dimensions))
     urls_in_order = tuple(tuple(urls_by_product.get(product, [])) for product in products)
     selection = (source_mode, tuple(products), urls_in_order, tuple(dimensions), scenario.strip(),
-                 mode, strategy, base_url)
+                 mode, strategy, base_url, retrieval)
     if st.session_state.get("latest", {}).get("selection") != selection:
         st.session_state.pop("latest", None)
     if submitted:
@@ -387,6 +447,7 @@ def main():
         elif len(dimensions) > 8:
             error = "每份报告最多比较 8 个维度。"
         if not error:
+            started = perf_counter()
             try:
                 if custom:
                     with st.spinner(f"正在查找 {len(products)} 款产品的资料…"):
@@ -407,7 +468,7 @@ def main():
                     elif cloud and not api_key:
                         error = f"请在侧栏输入{provider} API Key，或{key_setup}。"
                 if not error:
-                    with st.spinner("正在查证资料并整理对比报告…"):
+                    with st.spinner("正在查证资料并整理对比报告…"), retrieval_session(retrieval) as stats:
                         research = run_baseline if strategy == DIRECT else run_research
                         report = research(
                             products, dimensions, scenario.strip(), mode=mode,
@@ -422,8 +483,11 @@ def main():
                         "model": model if needs_model else None,
                         "mode_label": mode_label if needs_model or selected_mode == DEMO else "未调用模型",
                         "created": datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %z"),
+                        "elapsed_seconds": perf_counter() - started,
                     }
+                    finish(st.session_state["latest"], stats, "form", plan)
             except (RuntimeError, ValueError, OSError) as exc:
+                log_failure(mode, started, "form", plan)
                 error = str(exc)
                 if api_key:
                     error = error.replace(api_key, "[已隐藏]")
@@ -438,6 +502,9 @@ def main():
     latest = st.session_state.get("latest", {})
     if latest.get("selection") == selection:
         show_report(latest)
+        if latest.get("run_id"):
+            from analytics_ui import render_feedback
+            render_feedback(latest, "form_" + latest["run_id"])
 
 
 if __name__ == "__main__":
